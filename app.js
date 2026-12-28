@@ -13,12 +13,16 @@ const yearsInput = document.getElementById("years");
 const errorMessageEl = document.getElementById("error-message");
 
 // 取得結果摘要與年度表格元素
+const resetBtn = document.getElementById("reset-btn");
 const finalAmountEl = document.getElementById("final-amount");
 const totalPrincipalEl = document.getElementById("total-principal");
 const totalProfitEl = document.getElementById("total-profit");
 const yearlyTableBody = document.getElementById("yearly-table-body");
 
 const inputFields = [principalInput, annualRateInput, yearsInput];
+
+const EMPTY_RESULT_PLACEHOLDER = "—";
+const EMPTY_TABLE_MESSAGE = "尚無試算結果，請輸入資料後點擊「開始計算」。";
 
 // 金額千分位格式化工具（四捨五入至整數）
 const numberFormatter = new Intl.NumberFormat("zh-Hant-TW", {
@@ -99,6 +103,26 @@ function renderResults(result) {
 
   yearlyTableBody.innerHTML = "";
   yearlyTableBody.appendChild(fragment);
+}
+
+/**
+ * 清空試算結果摘要與年度表格，恢復初始空白狀態
+ */
+function clearResults() {
+  finalAmountEl.textContent = EMPTY_RESULT_PLACEHOLDER;
+  totalPrincipalEl.textContent = EMPTY_RESULT_PLACEHOLDER;
+  totalProfitEl.textContent = EMPTY_RESULT_PLACEHOLDER;
+
+  const emptyRow = document.createElement("tr");
+  emptyRow.className = "empty-row";
+
+  const emptyCell = document.createElement("td");
+  emptyCell.colSpan = 3;
+  emptyCell.textContent = EMPTY_TABLE_MESSAGE;
+
+  emptyRow.appendChild(emptyCell);
+  yearlyTableBody.innerHTML = "";
+  yearlyTableBody.appendChild(emptyRow);
 }
 
 /**
@@ -283,6 +307,8 @@ function handleFormSubmit(event) {
   const validation = validateInputs();
 
   if (!validation.isValid) {
+    // 驗證失敗時清空舊結果，避免誤認上一次的試算數字
+    clearResults();
     showErrors(validation.errors);
     return;
   }
@@ -292,8 +318,19 @@ function handleFormSubmit(event) {
   renderResults(result);
 }
 
+/**
+ * 處理「清除重設」按鈕點擊：清空所有輸入、錯誤訊息與試算結果
+ */
+function handleReset() {
+  calculatorForm.reset();
+  clearErrors();
+  clearResults();
+  principalInput.focus();
+}
+
 // 綁定事件監聽
 calculatorForm.addEventListener("submit", handleFormSubmit);
+resetBtn.addEventListener("click", handleReset);
 
 // 使用者重新輸入時，即時移除該欄位的錯誤紅框提示
 inputFields.forEach((input) => {
