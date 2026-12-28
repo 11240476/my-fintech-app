@@ -12,7 +12,94 @@ const annualRateInput = document.getElementById("annual-rate");
 const yearsInput = document.getElementById("years");
 const errorMessageEl = document.getElementById("error-message");
 
+// 取得結果摘要與年度表格元素
+const finalAmountEl = document.getElementById("final-amount");
+const totalPrincipalEl = document.getElementById("total-principal");
+const totalProfitEl = document.getElementById("total-profit");
+const yearlyTableBody = document.getElementById("yearly-table-body");
+
 const inputFields = [principalInput, annualRateInput, yearsInput];
+
+// 金額千分位格式化工具（四捨五入至整數）
+const numberFormatter = new Intl.NumberFormat("zh-Hant-TW", {
+  maximumFractionDigits: 0,
+});
+
+/**
+ * 將金額四捨五入為整數，加上千分位逗號與「元」單位
+ * @param {number} amount
+ * @returns {string}
+ */
+function formatCurrency(amount) {
+  return `${numberFormatter.format(Math.round(amount))} 元`;
+}
+
+/**
+ * 依「每年複利一次」規則計算期末總金額、總獲利與逐年變化
+ * @param {number} principal
+ * @param {number} annualRate
+ * @param {number} years
+ * @returns {{ finalAmount: number, totalPrincipal: number, totalProfit: number, yearlyRows: Array<{ year: number, endAmount: number, cumulativeProfit: number }> }}
+ */
+function calculateCompoundInterest(principal, annualRate, years) {
+  const growthFactor = 1 + annualRate / 100;
+  const yearlyRows = [];
+
+  for (let year = 1; year <= years; year += 1) {
+    const endAmount = Math.round(principal * Math.pow(growthFactor, year));
+    const cumulativeProfit = endAmount - principal;
+
+    yearlyRows.push({
+      year,
+      endAmount,
+      cumulativeProfit,
+    });
+  }
+
+  const finalRow = yearlyRows[yearlyRows.length - 1];
+
+  return {
+    finalAmount: finalRow.endAmount,
+    totalPrincipal: principal,
+    totalProfit: finalRow.cumulativeProfit,
+    yearlyRows,
+  };
+}
+
+/**
+ * 將試算結果渲染至摘要卡片與每年資產變化表
+ * @param {{ finalAmount: number, totalPrincipal: number, totalProfit: number, yearlyRows: Array<{ year: number, endAmount: number, cumulativeProfit: number }> }} result
+ */
+function renderResults(result) {
+  finalAmountEl.textContent = formatCurrency(result.finalAmount);
+  totalPrincipalEl.textContent = formatCurrency(result.totalPrincipal);
+  totalProfitEl.textContent = formatCurrency(result.totalProfit);
+
+  const fragment = document.createDocumentFragment();
+
+  result.yearlyRows.forEach((row) => {
+    const tr = document.createElement("tr");
+
+    const yearCell = document.createElement("td");
+    yearCell.textContent = `第 ${row.year} 年`;
+
+    const endAmountCell = document.createElement("td");
+    endAmountCell.className = "col-number";
+    endAmountCell.textContent = formatCurrency(row.endAmount);
+
+    const profitCell = document.createElement("td");
+    profitCell.className = "col-number";
+    profitCell.textContent = formatCurrency(row.cumulativeProfit);
+
+    tr.appendChild(yearCell);
+    tr.appendChild(endAmountCell);
+    tr.appendChild(profitCell);
+    fragment.appendChild(tr);
+  });
+
+  yearlyTableBody.innerHTML = "";
+  yearlyTableBody.appendChild(fragment);
+}
 
 /**
  * 清除錯誤訊息與欄位錯誤樣式
@@ -200,7 +287,9 @@ function handleFormSubmit(event) {
     return;
   }
 
-  // 驗證通過：第 3 步將在此處實作複利計算與結果渲染
+  const { principal, annualRate, years } = validation.values;
+  const result = calculateCompoundInterest(principal, annualRate, years);
+  renderResults(result);
 }
 
 // 綁定事件監聽
