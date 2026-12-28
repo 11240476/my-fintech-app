@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>複利試算機</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="container">
+    <!-- 頁面標題區 -->
+    <header class="page-header">
+      <h1>複利試算機</h1>
+      <p class="subtitle">輸入本金、預期年利率與投資年限，快速試算年度複利累積結果。</p>
+    </header>
+
+    <!-- 輸入表單卡片 -->
+    <section class="card" aria-labelledby="input-title">
+      <h2 id="input-title" class="card-title">試算條件</h2>
+
+      <!-- 停用瀏覽器原生驗證，保留至後續步驟使用繁體中文錯誤訊息 -->
+      <form id="calculator-form" novalidate>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="principal">初始本金（元）</label>
+            <input
+              id="principal"
+              name="principal"
+              type="number"
+              inputmode="numeric"
+              min="1"
+              max="1000000000"
+              step="1"
+              placeholder="例如：100000"
+              autocomplete="off"
+            >
+            <p class="field-hint">請輸入 1 至 1,000,000,000 的整數</p>
+          </div>
+
+          <div class="form-group">
+            <label for="annual-rate">預期年利率（%）</label>
+            <input
+              id="annual-rate"
+              name="annualRate"
+              type="number"
+              inputmode="decimal"
+              min="0"
+              max="100"
+              step="any"
+              placeholder="例如：5"
+              autocomplete="off"
+            >
+            <p class="field-hint">請輸入 0 至 100（允許小數）</p>
+          </div>
+
+          <div class="form-group">
+            <label for="years">投資年限（年）</label>
+            <input
+              id="years"
+              name="years"
+              type="number"
+              inputmode="numeric"
+              min="1"
+              max="50"
+              step="1"
+              placeholder="例如：10"
+              autocomplete="off"
+            >
+            <p class="field-hint">請輸入 1 至 50 的整數</p>
+          </div>
+        </div>
+
+        <!-- 錯誤訊息提示區（有內容時自動顯示） -->
+        <div id="error-message" class="error-message" role="alert" aria-live="polite"></div>
+
+        <div class="button-group">
+          <button id="calculate-btn" type="submit" class="btn btn-primary">開始計算</button>
+          <button id="reset-btn" type="button" class="btn btn-secondary">清除重設</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 計算結果摘要卡片 -->
+    <section id="results-section" class="card" aria-labelledby="results-title">
+      <div class="section-header">
+        <h2 id="results-title" class="card-title">試算結果</h2>
+        <p class="section-note">每年複利一次，金額四捨五入至整數</p>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-item summary-item-primary">
+          <span class="summary-label">期末總金額</span>
+          <strong id="final-amount" class="summary-value">—</strong>
+        </div>
+
+        <div class="summary-item">
+          <span class="summary-label">投入本金</span>
+          <strong id="total-principal" class="summary-value">—</strong>
+        </div>
+
+        <div class="summary-item summary-item-profit">
+          <span class="summary-label">總獲利金額</span>
+          <strong id="total-profit" class="summary-value">—</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- 每年資產變化表卡片 -->
+    <section id="table-section" class="card" aria-labelledby="table-title">
+      <div class="section-header">
+        <h2 id="table-title" class="card-title">每年資產變化表</h2>
+        <p class="section-note">自第 1 年起列出至投資期滿（單位：元）</p>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="yearly-table">
+          <thead>
+            <tr>
+              <th scope="col">年度</th>
+              <th scope="col" class="col-number">當年結束總金額</th>
+              <th scope="col" class="col-number">累積獲利</th>
+            </tr>
+          </thead>
+          <tbody id="yearly-table-body">
+            <tr class="empty-row">
+              <td colspan="3">尚無試算結果，請輸入資料後點擊「開始計算」。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 頁尾說明 -->
+    <footer class="page-footer">
+      <p>本工具僅供複利試算參考，不構成任何投資或商品買賣建議。</p>
+    </footer>
+  </main>
+</body>
+</html>
