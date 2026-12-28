@@ -1,0 +1,215 @@
+// 輸入欄位允許的數值範圍
+const MAX_PRINCIPAL = 1000000000;
+const MIN_ANNUAL_RATE = 0;
+const MAX_ANNUAL_RATE = 100;
+const MIN_YEARS = 1;
+const MAX_YEARS = 50;
+
+// 取得表單與欄位元素
+const calculatorForm = document.getElementById("calculator-form");
+const principalInput = document.getElementById("principal");
+const annualRateInput = document.getElementById("annual-rate");
+const yearsInput = document.getElementById("years");
+const errorMessageEl = document.getElementById("error-message");
+
+const inputFields = [principalInput, annualRateInput, yearsInput];
+
+/**
+ * 清除錯誤訊息與欄位錯誤樣式
+ */
+function clearErrors() {
+  errorMessageEl.textContent = "";
+
+  inputFields.forEach((input) => {
+    input.classList.remove("is-invalid");
+    input.removeAttribute("aria-invalid");
+  });
+}
+
+/**
+ * 在畫面上顯示錯誤訊息並標示不合法的欄位
+ * @param {Array<{ input: HTMLInputElement, message: string }>} errors
+ */
+function showErrors(errors) {
+  errorMessageEl.textContent = "";
+
+  errors.forEach((error) => {
+    error.input.classList.add("is-invalid");
+    error.input.setAttribute("aria-invalid", "true");
+
+    const line = document.createElement("div");
+    line.textContent = error.message;
+    errorMessageEl.appendChild(line);
+  });
+
+  // 將焦點移至第一個錯誤欄位，方便使用者修正
+  if (errors.length > 0) {
+    errors[0].input.focus();
+  }
+}
+
+/**
+ * 驗證初始本金（1 至 1,000,000,000 的整數）
+ * @returns {{ value: number | null, error: string | null }}
+ */
+function validatePrincipal() {
+  const raw = principalInput.value.trim();
+
+  if (principalInput.validity.badInput) {
+    return { value: null, error: "初始本金必須為有效的數字。" };
+  }
+
+  if (raw === "") {
+    return { value: null, error: "請輸入初始本金。" };
+  }
+
+  const value = Number(raw);
+
+  if (!Number.isFinite(value)) {
+    return { value: null, error: "初始本金必須為有效的數字。" };
+  }
+
+  if (value <= 0) {
+    return { value: null, error: "初始本金必須大於 0（請輸入 1 至 1,000,000,000 的整數）。" };
+  }
+
+  if (!Number.isInteger(value)) {
+    return { value: null, error: "初始本金必須為整數，不可包含小數。" };
+  }
+
+  if (value > MAX_PRINCIPAL) {
+    return { value: null, error: "初始本金不可超過 1,000,000,000 元（10 億）。" };
+  }
+
+  return { value, error: null };
+}
+
+/**
+ * 驗證預期年利率（0 至 100，允許小數）
+ * @returns {{ value: number | null, error: string | null }}
+ */
+function validateAnnualRate() {
+  const raw = annualRateInput.value.trim();
+
+  if (annualRateInput.validity.badInput) {
+    return { value: null, error: "預期年利率必須為有效的數字。" };
+  }
+
+  if (raw === "") {
+    return { value: null, error: "請輸入預期年利率。" };
+  }
+
+  const value = Number(raw);
+
+  if (!Number.isFinite(value)) {
+    return { value: null, error: "預期年利率必須為有效的數字。" };
+  }
+
+  if (value < MIN_ANNUAL_RATE) {
+    return { value: null, error: "預期年利率不可小於 0%（請輸入 0 至 100）。" };
+  }
+
+  if (value > MAX_ANNUAL_RATE) {
+    return { value: null, error: "預期年利率不可超過 100%。" };
+  }
+
+  return { value, error: null };
+}
+
+/**
+ * 驗證投資年限（1 至 50 的整數）
+ * @returns {{ value: number | null, error: string | null }}
+ */
+function validateYears() {
+  const raw = yearsInput.value.trim();
+
+  if (yearsInput.validity.badInput) {
+    return { value: null, error: "投資年限必須為有效的數字。" };
+  }
+
+  if (raw === "") {
+    return { value: null, error: "請輸入投資年限。" };
+  }
+
+  const value = Number(raw);
+
+  if (!Number.isFinite(value)) {
+    return { value: null, error: "投資年限必須為有效的數字。" };
+  }
+
+  if (!Number.isInteger(value)) {
+    return { value: null, error: "投資年限必須為整數（請輸入 1 至 50 之間的整數）。" };
+  }
+
+  if (value < MIN_YEARS || value > MAX_YEARS) {
+    return { value: null, error: "投資年限必須為 1 至 50 之間的整數。" };
+  }
+
+  return { value, error: null };
+}
+
+/**
+ * 驗證所有表單欄位並回傳結果
+ * @returns {{ isValid: boolean, errors: Array<{ input: HTMLInputElement, message: string }>, values: { principal: number, annualRate: number, years: number } | null }}
+ */
+function validateInputs() {
+  const errors = [];
+
+  const principalResult = validatePrincipal();
+  if (principalResult.error) {
+    errors.push({ input: principalInput, message: principalResult.error });
+  }
+
+  const annualRateResult = validateAnnualRate();
+  if (annualRateResult.error) {
+    errors.push({ input: annualRateInput, message: annualRateResult.error });
+  }
+
+  const yearsResult = validateYears();
+  if (yearsResult.error) {
+    errors.push({ input: yearsInput, message: yearsResult.error });
+  }
+
+  if (errors.length > 0) {
+    return { isValid: false, errors, values: null };
+  }
+
+  return {
+    isValid: true,
+    errors: [],
+    values: {
+      principal: principalResult.value,
+      annualRate: annualRateResult.value,
+      years: yearsResult.value,
+    },
+  };
+}
+
+/**
+ * 處理表單送出（開始計算）
+ * @param {SubmitEvent} event
+ */
+function handleFormSubmit(event) {
+  event.preventDefault();
+  clearErrors();
+
+  const validation = validateInputs();
+
+  if (!validation.isValid) {
+    showErrors(validation.errors);
+    return;
+  }
+
+  // 驗證通過：第 3 步將在此處實作複利計算與結果渲染
+}
+
+// 綁定事件監聽
+calculatorForm.addEventListener("submit", handleFormSubmit);
+
+// 使用者重新輸入時，即時移除該欄位的錯誤紅框提示
+inputFields.forEach((input) => {
+  input.addEventListener("input", () => {
+    input.classList.remove("is-invalid");
+    input.removeAttribute("aria-invalid");
+  });
+});
